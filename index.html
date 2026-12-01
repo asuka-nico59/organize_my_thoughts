@@ -129,6 +129,52 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .ptext{flex:1;min-width:0;word-break:break-word}
 .ptext.none{color:#8F897F}
 
+.btn-link{align-self:flex-start;border:none;background:transparent;color:var(--accent);font-size:12px;font-weight:700;padding:4px 2px;min-height:28px}
+.btn-link:hover{text-decoration:underline}
+.reasons{display:flex;flex-direction:column;gap:4px}
+.reason-row{display:flex;gap:4px;align-items:flex-start}
+.reason-row textarea{flex:1;min-width:0}
+.edit-actions{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fw-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.btn-ghost{height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--sub);font-size:12px}
+.btn-ghost:hover{color:var(--ink);border-color:var(--ink)}
+.loaded-note{margin:10px 0 0;font-size:12px;color:var(--accent-ink);background:var(--accent-bg);border-radius:8px;padding:6px 10px}
+.preview-actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn-save{height:44px;padding:0 18px;border-radius:10px;border:none;background:#F5F3EE;color:var(--ink);font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.btn-save:hover{background:#fff}
+.folders-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.folders-head h2{margin:0;font-size:16px}
+.folders-head small{display:block;margin-top:2px;font-size:12px;color:var(--muted);font-weight:400}
+.folder{border:1px solid var(--line);border-radius:12px;margin-top:8px;background:#FCFBF8}
+.folder>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:700;font-size:14px}
+.folder>summary::-webkit-details-marker,.sboard>summary::-webkit-details-marker{display:none}
+.folder>summary .n{font-size:12px;color:var(--muted);font-weight:400}
+.chev{transition:transform .15s;color:var(--faint);flex:none}
+details[open]>summary .chev{transform:rotate(90deg)}
+.folder-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px}
+.sboard{border:1px solid var(--line);border-radius:10px;background:#fff}
+.sboard>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;font-size:14px}
+.badge{font-size:11px;font-weight:700;color:var(--accent-ink);background:var(--accent-bg);border-radius:999px;padding:2px 8px}
+.sdate{font-size:12px;color:var(--muted);margin-left:auto}
+.sboard-body{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.slines{background:#F8F6F1;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7}
+.slines div{display:flex;gap:10px}
+.slines b{flex:none;width:140px;color:var(--accent-ink);white-space:pre}
+.slines span{flex:1;min-width:0;word-break:break-word}
+.slines .none{color:var(--faint)}
+.row-actions{display:flex;flex-wrap:wrap;gap:6px}
+.row-actions .btn-ghost.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.row-actions .btn-ghost.danger:hover{color:#B91C1C;border-color:#B91C1C}
+.folder-empty{font-size:13px;color:var(--muted);margin:8px 0 0}
+.dlg{border:none;border-radius:16px;padding:0;width:min(440px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.25);color:var(--ink)}
+.dlg::backdrop{background:rgba(31,35,40,.45)}
+.dlg form{padding:24px;display:flex;flex-direction:column;gap:8px}
+.dlg h2{margin:0;font-size:18px}
+.dlg-sub{margin:0 0 8px;font-size:13px;color:var(--sub)}
+.dlg label{font-size:12px;font-weight:700;color:#4A4640;margin-top:6px}
+.dlg input,.dlg select{height:42px;border:1px solid var(--line2);border-radius:8px;padding:0 12px;font-size:14px;background:#fff;font-family:inherit}
+.dlg-err{margin:4px 0 0;font-size:12px;color:#B91C1C;min-height:1em}
+.dlg-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 @media (max-width:720px){
@@ -165,7 +211,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       <div class="add">
         <label class="strong" for="cand" id="addLabel"></label>
         <input id="cand" placeholder="例：物事を構造化して考える" autocomplete="off">
-        <label for="note">理由（任意・あとから各カードでも書けます）</label>
+        <label for="note">理由（任意・あとから各カードでいくつでも追加できます）</label>
         <textarea id="note" rows="2" placeholder="なぜそう言える？きっかけは？"></textarea>
         <button type="button" class="btn-add" data-action="add">＋ 追加</button>
       </div>
@@ -176,7 +222,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       <div class="panel">
         <span class="fw-title">枠組みを選ぶ</span>
         <div class="fw-buttons" id="fwButtons"></div>
-        <p class="fw-desc" id="fwDesc"></p>
+        <div class="fw-foot">
+          <p class="fw-desc" id="fwDesc"></p>
+          <button type="button" class="btn-ghost" data-action="clearBoard">この枠組みを空にする</button>
+        </div>
+        <p class="loaded-note" id="loadedNote" hidden></p>
       </div>
       <div class="board" id="board"></div>
       <section class="preview" aria-label="まとめプレビュー">
@@ -185,15 +235,48 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
             <h2>まとめプレビュー</h2>
             <small>配置した候補が枠組みの順に並びます（ES・面接メモの下書きに）</small>
           </div>
-          <button type="button" class="btn-copy" id="copyBtn" data-action="copy">
-            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span id="copyLabel">テキストをコピー</span>
-          </button>
+          <div class="preview-actions">
+            <button type="button" class="btn-save" data-action="openSave">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h3l1.5 1.5h4.5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/></svg>名前をつけて保存
+            </button>
+            <button type="button" class="btn-copy" id="copyBtn" data-action="copy">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span id="copyLabel">テキストをコピー</span>
+            </button>
+          </div>
         </div>
         <div id="preview"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="foldersTitle">
+        <div class="folders-head">
+          <h2 id="foldersTitle">企業フォルダ<small>完成した枠組みを企業ごとに保存しておけます</small></h2>
+          <button type="button" class="btn-ghost" data-action="newFolder">＋ フォルダを作る</button>
+        </div>
+        <div id="folders"></div>
       </section>
     </main>
   </div>
 </div>
+
+<dialog id="saveDialog" class="dlg" aria-labelledby="dlgTitle">
+  <form id="saveForm" novalidate>
+    <h2 id="dlgTitle">名前をつけて保存</h2>
+    <p class="dlg-sub" id="dlgFw"></p>
+    <label for="folderSel">企業フォルダ</label>
+    <select id="folderSel"></select>
+    <div id="newFolderWrap" style="display:flex;flex-direction:column;gap:8px">
+      <label for="newFolderName">新しいフォルダ名（企業名）</label>
+      <input id="newFolderName" placeholder="例：株式会社〇〇" autocomplete="off">
+    </div>
+    <label for="boardName">枠組みの名前</label>
+    <input id="boardName" placeholder="例：ガクチカ" autocomplete="off">
+    <p class="dlg-err" id="dlgErr" role="alert"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn" data-action="dlgCancel">キャンセル</button>
+      <button type="submit" class="btn primary">保存</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 (function () {
@@ -235,6 +318,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   var ICON_X = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 3l8 8M11 3l-8 8"/></svg>';
   var ICON_PEN = '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/><path d="M9 4l3 3"/></svg>';
   var ICON_PLUS = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 1.5v9M1.5 6h9"/></svg>';
+  var ICON_CHEV = '<svg class="chev" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
+  var ICON_FOLDER = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A16207" stroke-width="1.5" stroke-linejoin="round"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h3l1.5 1.5h4.5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/></svg>';
 
   /* ---------- state ---------- */
   function defaultTree() {
@@ -245,43 +330,93 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     ] };
   }
   function defaultState() {
-    return { app: 'jibun-seiri', version: 1, items: [], placed: {}, tree: defaultTree(), fw: 'prep', cat: 'all', nextId: 1, nextNode: 10 };
+    return { app: 'jibun-seiri', version: 2, items: [], placed: {}, tree: defaultTree(), fw: 'prep', cat: 'all',
+      folders: [], nextId: 1, nextNode: 10, nextReason: 1, nextFolder: 1, nextBoard: 1 };
   }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
-  // 読み込んだデータを安全な形に整える（壊れたデータなら null）
+  // 読み込んだデータを安全な形に整える（古い形式も変換。壊れたデータなら null）
   function normalize(d) {
     if (!d || typeof d !== 'object' || !Array.isArray(d.items)) return null;
+    var legacy = !(Number(d.version) >= 2);
     var s = defaultState();
-    var maxId = 0;
-    s.items = d.items.filter(function (it) {
+    var maxId = 0, maxR = 0, maxNode = 9;
+    var raw = d.items.filter(function (it) {
       return it && typeof it.text === 'string' && CAT[it.cat] && isFinite(Number(it.id));
-    }).map(function (it) {
-      var id = Number(it.id); if (id > maxId) maxId = id;
-      return { id: id, cat: it.cat, text: it.text, note: typeof it.note === 'string' ? it.note : '' };
     });
-    var maxNode = 9;
+    raw.forEach(function (it) {
+      if (Array.isArray(it.reasons)) it.reasons.forEach(function (r) { if (r && isFinite(Number(r.id))) maxR = Math.max(maxR, Number(r.id)); });
+    });
+    var legacyMap = {};
+    s.items = raw.map(function (it) {
+      var id = Number(it.id); if (id > maxId) maxId = id;
+      var reasons = [];
+      if (Array.isArray(it.reasons)) {
+        reasons = it.reasons.filter(function (r) { return r && typeof r.text === 'string' && isFinite(Number(r.id)); })
+          .map(function (r) { return { id: Number(r.id), text: r.text }; });
+      } else if (typeof it.note === 'string' && it.note.trim()) {
+        var rid = ++maxR;
+        reasons = [{ id: rid, text: it.note }];
+        legacyMap['r' + id] = 'r' + rid;
+      }
+      return { id: id, cat: it.cat, text: it.text, reasons: reasons };
+    });
+    var itemIds = {}, reasonIds = {};
+    s.items.forEach(function (it) { itemIds[it.id] = true; it.reasons.forEach(function (r) { reasonIds[r.id] = true; }); });
+
+    function cleanPlaced(src, isLegacy) {
+      var out = {};
+      if (!src || typeof src !== 'object') return out;
+      Object.keys(src).forEach(function (k) {
+        if (!Array.isArray(src[k])) return;
+        out[k] = src[k].map(function (t) {
+          if (typeof t === 'string' && /^r\d+$/.test(t)) {
+            if (isLegacy) return legacyMap[t] || null;
+            return reasonIds[Number(t.slice(1))] ? t : null;
+          }
+          return itemIds[Number(t)] ? Number(t) : null;
+        }).filter(function (x) { return x !== null; });
+      });
+      return out;
+    }
     function cleanNode(n, isRoot) {
       if (!n || typeof n !== 'object') return null;
       var id = isRoot ? 'root' : String(n.id || '');
       if (!isRoot && !/^n\d+$/.test(id)) return null;
-      if (!isRoot) { var k = Number(id.slice(1)); if (k > maxNode) maxNode = k; }
+      if (!isRoot) maxNode = Math.max(maxNode, Number(id.slice(1)));
       var kids = Array.isArray(n.children) ? n.children.map(function (c) { return cleanNode(c, false); }).filter(Boolean) : [];
       return { id: id, label: typeof n.label === 'string' ? n.label : '', children: kids };
     }
+
+    s.placed = cleanPlaced(d.placed, legacy);
     s.tree = cleanNode(d.tree, true) || defaultTree();
-    var ids = {}; s.items.forEach(function (it) { ids[it.id] = true; });
-    if (d.placed && typeof d.placed === 'object') {
-      Object.keys(d.placed).forEach(function (k) {
-        if (Array.isArray(d.placed[k])) s.placed[k] = d.placed[k].map(function (t) {
-          if (typeof t === 'string' && /^r\d+$/.test(t)) return ids[Number(t.slice(1))] ? t : null;
-          return ids[Number(t)] ? Number(t) : null;
-        }).filter(function (x) { return x !== null; });
-      });
-    }
     if (FW[d.fw]) s.fw = d.fw;
     if (d.cat === 'all' || CAT[d.cat]) s.cat = d.cat;
+
+    var maxF = 0, maxB = 0;
+    if (Array.isArray(d.folders)) {
+      s.folders = d.folders.filter(function (f) { return f && typeof f.name === 'string' && isFinite(Number(f.id)); }).map(function (f) {
+        maxF = Math.max(maxF, Number(f.id));
+        var boards = Array.isArray(f.boards) ? f.boards.filter(function (b) {
+          return b && typeof b.name === 'string' && FW[b.fw] && isFinite(Number(b.id));
+        }).map(function (b) {
+          maxB = Math.max(maxB, Number(b.id));
+          return {
+            id: Number(b.id), name: b.name, fw: b.fw, savedAt: typeof b.savedAt === 'string' ? b.savedAt : '',
+            placed: cleanPlaced(b.placed, false),
+            tree: b.fw === 'tree' ? (cleanNode(b.tree, true) || defaultTree()) : null,
+            lines: Array.isArray(b.lines) ? b.lines.filter(function (l) { return l && typeof l.label === 'string'; })
+              .map(function (l) { return { label: l.label, text: typeof l.text === 'string' ? l.text : '' }; }) : []
+          };
+        }) : [];
+        return { id: Number(f.id), name: f.name, boards: boards };
+      });
+    }
     s.nextId = Math.max(Number(d.nextId) || 0, maxId + 1);
+    s.nextReason = Math.max(Number(d.nextReason) || 0, maxR + 1);
     s.nextNode = Math.max(Number(d.nextNode) || 0, maxNode + 1);
+    s.nextFolder = Math.max(Number(d.nextFolder) || 0, maxF + 1);
+    s.nextBoard = Math.max(Number(d.nextBoard) || 0, maxB + 1);
     return s;
   }
 
@@ -294,18 +429,23 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   }
 
   var S = load();
-  var UI = { editing: null, dragToken: null, copyTimer: null };
+  var UI = { editing: null, focusReason: null, dragToken: null, copyTimer: null, open: {}, loaded: null };
 
   var statusEl = document.getElementById('saveStatus');
+  var statusTimer = null;
   function save() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
-      statusEl.textContent = 'このブラウザに自動保存されます';
-      statusEl.classList.remove('err');
+      if (statusEl.classList.contains('err')) { statusEl.textContent = 'このブラウザに自動保存されます'; statusEl.classList.remove('err'); }
     } catch (e) {
       statusEl.textContent = '保存できませんでした。バックアップを保存してください';
       statusEl.classList.add('err');
     }
+  }
+  function flash(msg) {
+    statusEl.textContent = msg; statusEl.classList.remove('err');
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(function () { statusEl.textContent = 'このブラウザに自動保存されます'; }, 3000);
   }
 
   /* ---------- helpers ---------- */
@@ -315,24 +455,35 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     });
   }
   function findItem(id) { for (var i = 0; i < S.items.length; i++) if (S.items[i].id === id) return S.items[i]; return null; }
+  function findReason(rid) {
+    for (var i = 0; i < S.items.length; i++) {
+      var rs = S.items[i].reasons;
+      for (var j = 0; j < rs.length; j++) if (rs[j].id === rid) return { item: S.items[i], reason: rs[j] };
+    }
+    return null;
+  }
+  function findFolder(id) { for (var i = 0; i < S.folders.length; i++) if (S.folders[i].id === id) return S.folders[i]; return null; }
   function placedSet() {
     var set = {};
     Object.keys(S.placed).forEach(function (k) { S.placed[k].forEach(function (t) { set[String(t)] = true; }); });
     return set;
   }
-  function chipsOf(key) {
-    return (S.placed[key] || []).map(resolve).filter(Boolean);
-  }
-  // 配置トークン：数値＝候補そのもの、'r<id>'＝その候補の理由
+  // 配置トークン：数値＝候補そのもの、'r<理由ID>'＝理由
   function parseToken(v) { v = String(v); return /^r\d+$/.test(v) ? v : Number(v); }
   function resolve(t) {
     if (typeof t === 'string') {
-      var it = findItem(Number(t.slice(1)));
-      return it && it.note.trim() ? { token: t, item: it, text: it.note.trim(), reason: true } : null;
+      var hit = findReason(Number(t.slice(1)));
+      return hit && hit.reason.text.trim() ? { token: t, item: hit.item, text: hit.reason.text.trim(), reason: true } : null;
     }
-    var it2 = findItem(t);
-    return it2 ? { token: t, item: it2, text: it2.text, reason: false } : null;
+    var it = findItem(t);
+    return it ? { token: t, item: it, text: it.text, reason: false } : null;
   }
+  function removeTokens(tokens) {
+    Object.keys(S.placed).forEach(function (k) {
+      S.placed[k] = S.placed[k].filter(function (x) { return tokens.indexOf(x) < 0; });
+    });
+  }
+  function chipsOf(key) { return (S.placed[key] || []).map(resolve).filter(Boolean); }
   function chipHtml(key, c) {
     return '<div class="chip' + (c.reason ? ' reason' : '') + '" style="border-left-color:' + CAT[c.item.cat].color + '"><span>' +
       (c.reason ? '<em class="tag">理由</em>' : '') + esc(c.text) + '</span>' +
@@ -341,6 +492,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   function eachNode(n, fn, parent) { fn(n, parent); n.children.forEach(function (c) { eachNode(c, fn, n); }); }
   function findNode(id) { var hit = null; eachNode(S.tree, function (n) { if (n.id === id) hit = n; }); return hit; }
   function findParent(id) { var hit = null; eachNode(S.tree, function (n, p) { if (n.id === id) hit = p; }); return hit; }
+  function fmtDate(iso) {
+    var d = new Date(iso); if (isNaN(d)) return '';
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
 
   /* ---------- render ---------- */
   var $ = function (id) { return document.getElementById(id); };
@@ -367,25 +523,37 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       var c = CAT[it.cat];
       var body = '<span class="card-cat" style="color:' + c.color + '">' + c.name + '</span><span class="card-text">' + esc(it.text) + '</span>';
       if (editing) {
-        body += '<label class="memo-label">理由<textarea class="memo-input" data-memo="' + it.id + '" rows="3" placeholder="なぜそう言える？きっかけは？">' + esc(it.note) + '</textarea></label>' +
-          '<button type="button" class="btn-done" data-action="memo" data-id="' + it.id + '">完了</button>';
-      } else if (it.note) {
-        body += '<div class="card-note" draggable="true" data-drag="r' + it.id + '" title="ドラッグして枠に置けます"><em class="tag">理由</em><span>' + esc(it.note) + '</span></div>';
+        body += '<div class="reasons">' + it.reasons.map(function (r, i) {
+          return '<div class="reason-row"><textarea class="memo-input" data-reason="' + r.id + '" rows="2" aria-label="理由 ' + (i + 1) + '" placeholder="なぜそう言える？きっかけは？">' + esc(r.text) + '</textarea>' +
+            '<button type="button" class="icon-btn" data-action="delReason" data-rid="' + r.id + '" aria-label="この理由を削除">' + ICON_X + '</button></div>';
+        }).join('') + '</div>' +
+          '<div class="edit-actions"><button type="button" class="btn-link" data-action="addReason" data-id="' + it.id + '">＋ 理由を追加</button>' +
+          '<button type="button" class="btn-done" data-action="edit" data-id="' + it.id + '">完了</button></div>';
+      } else {
+        var filled = it.reasons.filter(function (r) { return r.text.trim(); });
+        if (filled.length) {
+          body += '<div class="reasons">' + filled.map(function (r) {
+            return '<div class="card-note" draggable="true" data-drag="r' + r.id + '" title="ドラッグして枠に置けます"><em class="tag">理由</em><span>' + esc(r.text) + '</span></div>';
+          }).join('') + '</div>';
+        }
+        body += '<button type="button" class="btn-link" data-action="addReason" data-id="' + it.id + '">＋ 理由を追加</button>';
       }
       var marks = [];
       if (placed[String(it.id)]) marks.push('候補');
-      if (placed['r' + it.id] && it.note.trim()) marks.push('理由');
+      var rp = it.reasons.filter(function (r) { return placed['r' + r.id] && r.text.trim(); }).length;
+      if (rp) marks.push('理由' + (rp > 1 ? rp + '件' : ''));
       if (marks.length) body += '<span class="card-placed">配置済み：' + marks.join('・') + '</span>';
-      return '<div class="card' + (editing ? ' is-editing' : '') + '" draggable="' + (!editing) + '" data-drag="' + it.id + '" data-id="' + it.id + '">' +
+      return '<div class="card' + (editing ? ' is-editing' : '') + '" draggable="' + (!editing) + '" data-drag="' + it.id + '">' +
         '<span class="grip" aria-hidden="true">⋮⋮</span><div class="card-body">' + body + '</div>' +
         '<div class="card-actions">' +
-        '<button type="button" class="icon-btn" data-action="memo" data-id="' + it.id + '" aria-pressed="' + editing + '" aria-label="理由を書く">' + ICON_PEN + '</button>' +
+        '<button type="button" class="icon-btn" data-action="edit" data-id="' + it.id + '" aria-pressed="' + editing + '" aria-label="理由を編集">' + ICON_PEN + '</button>' +
         '<button type="button" class="icon-btn" data-action="delItem" data-id="' + it.id + '" aria-label="候補を削除">' + ICON_X + '</button>' +
         '</div></div>';
     }).join('');
-    if (UI.editing != null) {
-      var ta = document.querySelector('[data-memo="' + UI.editing + '"]');
+    if (UI.focusReason != null) {
+      var ta = document.querySelector('[data-reason="' + UI.focusReason + '"]');
       if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+      UI.focusReason = null;
     }
   }
 
@@ -394,6 +562,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       return '<button type="button" class="fw-btn" aria-pressed="' + (S.fw === k) + '" data-action="fw" data-fw="' + k + '">' + FW[k].name + '</button>';
     }).join('');
     $('fwDesc').textContent = FW[S.fw].desc;
+    var note = $('loadedNote');
+    var lf = UI.loaded && UI.loaded.fw === S.fw && findFolder(UI.loaded.folderId);
+    if (lf) {
+      note.hidden = false;
+      note.textContent = '「' + lf.name + '」フォルダの「' + UI.loaded.name + '」を開いています。同じ名前で保存すると上書きされます。';
+    } else { note.hidden = true; }
   }
 
   function treeLayout() {
@@ -419,8 +593,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
         return '<div class="slot" data-drop="' + key + '">' +
           '<div class="slot-head"><span class="mark">' + sl.mark + '</span><span class="slot-label">' + sl.label + '</span></div>' +
           '<span class="slot-hint">' + sl.hint + '</span>' +
-          '<div class="chips">' + chips.map(function (it) { return chipHtml(key, it); }).join('') + '</div>' +
-          (chips.length ? '' : '<span class="slot-empty">ここに候補をドラッグ</span>') + '</div>';
+          '<div class="chips">' + chips.map(function (c) { return chipHtml(key, c); }).join('') + '</div>' +
+          (chips.length ? '' : '<span class="slot-empty">ここに候補や理由をドラッグ</span>') + '</div>';
       }).join('') + '</div>';
       return;
     }
@@ -438,42 +612,90 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
         '<div class="tnode-head"><input class="tlabel" data-rename="' + n.id + '" value="' + esc(n.label) + '" aria-label="枠の名前" placeholder="名前を入力">' +
         '<button type="button" class="icon-btn add-child" data-action="addChild" data-id="' + n.id + '" aria-label="この枠から枝を追加">' + ICON_PLUS + '</button>' +
         (hasParent ? '<button type="button" class="icon-btn" data-action="removeNode" data-id="' + n.id + '" aria-label="この枠を削除">' + ICON_X + '</button>' : '') +
-        '</div>' + chips.map(function (it) { return chipHtml(key, it); }).join('') +
-        (chips.length ? '' : '<span class="tnode-empty">候補をドラッグ</span>') + '</div></div>';
+        '</div>' + chips.map(function (ch) { return chipHtml(key, ch); }).join('') +
+        (chips.length ? '' : '<span class="tnode-empty">候補や理由をドラッグ</span>') + '</div></div>';
     }).join('') + '</div><p class="tree-help">＋で右に枝を追加、×でその枠と先の枝を削除。枠の名前はクリックして書き換えられます。</p>';
   }
 
   function previewLines() {
     var fw = FW[S.fw];
     if (!fw.tree) {
-      return fw.slots.map(function (sl) {
-        return { label: sl.mark + '｜' + sl.label, items: chipsOf(S.fw + ':' + sl.id) };
-      });
+      return fw.slots.map(function (sl) { return { label: sl.mark + '｜' + sl.label, items: chipsOf(S.fw + ':' + sl.id) }; });
     }
     return treeLayout().cells.map(function (c) {
       var indent = new Array(c.depth + 1).join('　') + (c.depth ? '└ ' : '');
       return { label: indent + (c.node.label || '（無題）'), items: chipsOf('tree:' + c.node.id) };
     });
   }
+  function linesText(lines) { return lines.map(function (l) { return { label: l.label, text: l.items.map(function (i) { return i.text; }).join('、') }; }); }
+  function toClipboardText(fwKey, lines) {
+    return '【' + FW[fwKey].name + '】\n' + lines.map(function (l) { return l.label + '：' + l.text; }).join('\n');
+  }
 
   function renderPreview() {
-    $('preview').innerHTML = previewLines().map(function (p) {
-      var has = p.items.length > 0;
-      return '<div class="pline"><span class="plabel">' + esc(p.label) + '</span><span class="ptext' + (has ? '' : ' none') + '">' +
-        (has ? esc(p.items.map(function (i) { return i.text; }).join('、')) : '（未配置）') + '</span></div>';
+    $('preview').innerHTML = linesText(previewLines()).map(function (p) {
+      return '<div class="pline"><span class="plabel">' + esc(p.label) + '</span><span class="ptext' + (p.text ? '' : ' none') + '">' +
+        (p.text ? esc(p.text) : '（未配置）') + '</span></div>';
     }).join('');
   }
 
-  function renderAll() { renderSide(); renderFw(); renderBoard(); renderPreview(); }
+  function renderFolders() {
+    var el = $('folders');
+    if (!S.folders.length) {
+      el.innerHTML = '<p class="folder-empty">まだフォルダがありません。「名前をつけて保存」から企業名のフォルダを作って保存できます。</p>';
+      return;
+    }
+    el.innerHTML = S.folders.map(function (f) {
+      var boards = f.boards.slice().sort(function (a, b) { return (b.savedAt || '').localeCompare(a.savedAt || ''); });
+      return '<details class="folder" data-folder="' + f.id + '"' + (UI.open['f' + f.id] ? ' open' : '') + '>' +
+        '<summary>' + ICON_CHEV + ICON_FOLDER + '<span>' + esc(f.name) + '</span><span class="n">' + f.boards.length + '件</span></summary>' +
+        '<div class="folder-body">' +
+        (boards.length ? boards.map(function (b) {
+          return '<details class="sboard" data-board="' + b.id + '"' + (UI.open['b' + b.id] ? ' open' : '') + '>' +
+            '<summary>' + ICON_CHEV + '<b>' + esc(b.name) + '</b><span class="badge">' + FW[b.fw].name + '</span><span class="sdate">' + fmtDate(b.savedAt) + '</span></summary>' +
+            '<div class="sboard-body"><div class="slines">' + b.lines.map(function (l) {
+              return '<div><b>' + esc(l.label) + '</b><span' + (l.text ? '' : ' class="none"') + '>' + (l.text ? esc(l.text) : '（未配置）') + '</span></div>';
+            }).join('') + '</div>' +
+            '<div class="row-actions">' +
+            '<button type="button" class="btn-ghost primary" data-action="openBoard" data-fid="' + f.id + '" data-bid="' + b.id + '">ボードで開いて編集</button>' +
+            '<button type="button" class="btn-ghost" data-action="copyBoard" data-fid="' + f.id + '" data-bid="' + b.id + '">テキストをコピー</button>' +
+            '<button type="button" class="btn-ghost" data-action="renameBoard" data-fid="' + f.id + '" data-bid="' + b.id + '">名前を変更</button>' +
+            '<button type="button" class="btn-ghost danger" data-action="delBoard" data-fid="' + f.id + '" data-bid="' + b.id + '">削除</button>' +
+            '</div></div></details>';
+        }).join('') : '<p class="folder-empty">このフォルダにはまだ保存した枠組みがありません</p>') +
+        '<div class="row-actions">' +
+        '<button type="button" class="btn-ghost" data-action="renameFolder" data-fid="' + f.id + '">フォルダ名を変更</button>' +
+        '<button type="button" class="btn-ghost danger" data-action="delFolder" data-fid="' + f.id + '">フォルダを削除</button>' +
+        '</div></div></details>';
+    }).join('');
+  }
+
+  function renderAll() { renderSide(); renderFw(); renderBoard(); renderPreview(); renderFolders(); }
+  function renderWork() { renderSide(); renderBoard(); renderPreview(); }
 
   /* ---------- actions ---------- */
   function addItem() {
     var input = $('cand'), note = $('note');
     var text = input.value.trim();
     if (!text) { input.focus(); return; }
-    S.items.push({ id: S.nextId++, cat: S.cat === 'all' ? 'strength' : S.cat, text: text, note: note.value.trim() });
+    var reasons = note.value.trim() ? [{ id: S.nextReason++, text: note.value.trim() }] : [];
+    S.items.push({ id: S.nextId++, cat: S.cat === 'all' ? 'strength' : S.cat, text: text, reasons: reasons });
     input.value = ''; note.value = '';
     save(); renderSide(); input.focus();
+  }
+
+  // 編集を終えるとき、空の理由を片付ける
+  function finishEdit() {
+    if (UI.editing == null) return;
+    var it = findItem(UI.editing);
+    UI.editing = null;
+    if (!it) return;
+    var empty = it.reasons.filter(function (r) { return !r.text.trim(); });
+    if (empty.length) {
+      it.reasons = it.reasons.filter(function (r) { return r.text.trim(); });
+      removeTokens(empty.map(function (r) { return 'r' + r.id; }));
+      save();
+    }
   }
 
   function place(key, token) {
@@ -481,20 +703,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     var cur = S.placed[key] || [];
     if (cur.indexOf(token) >= 0) return;
     S.placed[key] = cur.concat([token]);
-    save(); renderSide(); renderBoard(); renderPreview();
+    save(); renderWork();
   }
 
-  function copyText() {
-    var txt = '【' + FW[S.fw].name + '】\n' + previewLines().map(function (p) {
-      return p.label + '：' + p.items.map(function (i) { return i.text; }).join('、');
-    }).join('\n');
-    var btn = $('copyBtn'), label = $('copyLabel');
-    function done(ok) {
-      label.textContent = ok ? 'コピーしました' : 'コピーできませんでした';
-      btn.classList.toggle('done', ok);
-      clearTimeout(UI.copyTimer);
-      UI.copyTimer = setTimeout(function () { label.textContent = 'テキストをコピー'; btn.classList.remove('done'); }, 2000);
-    }
+  function copyToClipboard(txt, done) {
     function fallback() {
       var ta = document.createElement('textarea');
       ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -502,9 +714,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
       document.body.removeChild(ta); done(ok);
     }
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(txt).then(function () { done(true); }, fallback);
-    } else { fallback(); }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(function () { done(true); }, fallback);
+    else fallback();
+  }
+
+  function copyText() {
+    var btn = $('copyBtn'), label = $('copyLabel');
+    copyToClipboard(toClipboardText(S.fw, linesText(previewLines())), function (ok) {
+      label.textContent = ok ? 'コピーしました' : 'コピーできませんでした';
+      btn.classList.toggle('done', ok);
+      clearTimeout(UI.copyTimer);
+      UI.copyTimer = setTimeout(function () { label.textContent = 'テキストをコピー'; btn.classList.remove('done'); }, 2000);
+    });
   }
 
   function exportJson() {
@@ -525,11 +746,99 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       var data = null;
       try { data = normalize(JSON.parse(reader.result)); } catch (e) { data = null; }
       if (!data) { alert('このファイルは読み込めませんでした。「自分を整理整頓」で保存したバックアップファイルを選んでください。'); return; }
-      if (!confirm('今の内容をこのバックアップ（候補 ' + data.items.length + ' 件）で置き換えます。よろしいですか？')) return;
-      S = data; UI.editing = null;
+      if (!confirm('今の内容をこのバックアップ（候補 ' + data.items.length + ' 件・フォルダ ' + data.folders.length + ' 個）で置き換えます。よろしいですか？')) return;
+      S = data; UI.editing = null; UI.loaded = null;
       save(); renderAll();
     };
     reader.readAsText(file);
+  }
+
+  /* --- 企業フォルダ --- */
+  var dlg = $('saveDialog');
+  function syncNewFolder() {
+    var isNew = $('folderSel').value === 'new';
+    $('newFolderWrap').style.display = isNew ? 'flex' : 'none';
+  }
+  function openSaveDialog() {
+    var sel = $('folderSel');
+    sel.innerHTML = S.folders.map(function (f) { return '<option value="' + f.id + '">' + esc(f.name) + '</option>'; }).join('') +
+      '<option value="new">＋ 新しいフォルダを作る</option>';
+    var lf = UI.loaded && UI.loaded.fw === S.fw && findFolder(UI.loaded.folderId);
+    if (lf) { sel.value = String(lf.id); $('boardName').value = UI.loaded.name; }
+    else { sel.value = S.folders.length ? String(S.folders[S.folders.length - 1].id) : 'new'; $('boardName').value = ''; }
+    $('newFolderName').value = '';
+    $('dlgFw').textContent = '今のボード（' + FW[S.fw].name + '）を保存します';
+    $('dlgErr').textContent = '';
+    syncNewFolder();
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    (sel.value === 'new' ? $('newFolderName') : $('boardName')).focus();
+  }
+  function closeDialog() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+
+  function snapshot(name, id) {
+    var prefix = S.fw + ':', placed = {};
+    Object.keys(S.placed).forEach(function (k) { if (k.indexOf(prefix) === 0) placed[k] = S.placed[k].slice(); });
+    return { id: id, name: name, fw: S.fw, savedAt: new Date().toISOString(), placed: placed,
+      tree: S.fw === 'tree' ? clone(S.tree) : null, lines: linesText(previewLines()) };
+  }
+
+  $('saveForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var selVal = $('folderSel').value;
+    var name = $('boardName').value.trim();
+    var folder;
+    if (selVal === 'new') {
+      var fname = $('newFolderName').value.trim();
+      if (!fname) { $('dlgErr').textContent = 'フォルダ名（企業名）を入力してください'; $('newFolderName').focus(); return; }
+      folder = null;
+      S.folders.forEach(function (f) { if (f.name === fname) folder = f; });
+      if (!folder) { folder = { id: S.nextFolder++, name: fname, boards: [] }; S.folders.push(folder); }
+    } else { folder = findFolder(Number(selVal)); }
+    if (!folder) { $('dlgErr').textContent = 'フォルダを選んでください'; return; }
+    if (!name) { $('dlgErr').textContent = '枠組みの名前を入力してください'; $('boardName').focus(); return; }
+    var same = null;
+    folder.boards.forEach(function (b) { if (b.name === name) same = b; });
+    if (same && !confirm('「' + folder.name + '」に同じ名前の「' + name + '」があります。上書きしますか？')) return;
+    var snap = snapshot(name, same ? same.id : S.nextBoard++);
+    if (same) folder.boards[folder.boards.indexOf(same)] = snap; else folder.boards.push(snap);
+    UI.open['f' + folder.id] = true;
+    UI.loaded = { folderId: folder.id, boardId: snap.id, name: name, fw: S.fw };
+    save(); closeDialog(); renderFw(); renderFolders();
+    flash('「' + folder.name + '」に「' + name + '」を保存しました');
+  });
+  $('folderSel').addEventListener('change', syncNewFolder);
+
+  function findBoard(el) {
+    var f = findFolder(Number(el.getAttribute('data-fid')));
+    if (!f) return null;
+    var bid = Number(el.getAttribute('data-bid'));
+    for (var i = 0; i < f.boards.length; i++) if (f.boards[i].id === bid) return { folder: f, board: f.boards[i] };
+    return null;
+  }
+
+  function hasContent(fwKey) {
+    var prefix = fwKey + ':';
+    return Object.keys(S.placed).some(function (k) { return k.indexOf(prefix) === 0 && S.placed[k].length; });
+  }
+
+  function openBoard(hit) {
+    var b = hit.board;
+    if (hasContent(b.fw) && !confirm('今のボードの「' + FW[b.fw].name + '」の配置を、保存した「' + b.name + '」で置き換えます。よろしいですか？\n（今の配置を残したいときは、先に「名前をつけて保存」してください）')) return;
+    var prefix = b.fw + ':';
+    Object.keys(S.placed).forEach(function (k) { if (k.indexOf(prefix) === 0) delete S.placed[k]; });
+    Object.keys(b.placed).forEach(function (k) { S.placed[k] = b.placed[k].slice(); });
+    if (b.fw === 'tree' && b.tree) {
+      S.tree = clone(b.tree);
+      eachNode(S.tree, function (n) { if (n.id !== 'root') S.nextNode = Math.max(S.nextNode, Number(n.id.slice(1)) + 1); });
+    }
+    S.fw = b.fw;
+    UI.loaded = { folderId: hit.folder.id, boardId: b.id, name: b.name, fw: b.fw };
+    save(); renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    var total = 0, ok = 0;
+    Object.keys(b.placed).forEach(function (k) { b.placed[k].forEach(function (x) { total++; if (resolve(x)) ok++; }); });
+    var missing = ok < total;
+    flash(missing ? '開きました（元の候補が削除されているため、一部の配置は戻せませんでした）' : '「' + b.name + '」を開きました');
   }
 
   /* ---------- events ---------- */
@@ -538,22 +847,52 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     if (!el) return;
     var a = el.getAttribute('data-action');
     var id = el.getAttribute('data-id');
-    if (a === 'cat') { S.cat = el.getAttribute('data-cat'); save(); renderSide(); }
+    var hit, f, n;
+
+    if (a === 'cat') { finishEdit(); S.cat = el.getAttribute('data-cat'); save(); renderSide(); }
     else if (a === 'fw') { S.fw = el.getAttribute('data-fw'); save(); renderFw(); renderBoard(); renderPreview(); }
     else if (a === 'add') addItem();
-    else if (a === 'memo') { var n = Number(id); UI.editing = UI.editing === n ? null : n; renderSide(); }
+    else if (a === 'edit') {
+      n = Number(id);
+      var wasMine = UI.editing === n;
+      finishEdit();
+      if (!wasMine) {
+        UI.editing = n;
+        var it0 = findItem(n);
+        if (it0 && !it0.reasons.length) { var r0 = { id: S.nextReason++, text: '' }; it0.reasons.push(r0); UI.focusReason = r0.id; }
+        else if (it0) UI.focusReason = it0.reasons[it0.reasons.length - 1].id;
+      }
+      renderWork();
+    }
+    else if (a === 'addReason') {
+      n = Number(id);
+      if (UI.editing !== n) finishEdit();
+      var it1 = findItem(n); if (!it1) return;
+      var r1 = { id: S.nextReason++, text: '' };
+      it1.reasons.push(r1);
+      UI.editing = n; UI.focusReason = r1.id;
+      save(); renderSide();
+    }
+    else if (a === 'delReason') {
+      var rid = Number(el.getAttribute('data-rid'));
+      var rh = findReason(rid); if (!rh) return;
+      if (rh.reason.text.trim() && !confirm('この理由を削除しますか？（枠に置いた分も外れます）')) return;
+      rh.item.reasons = rh.item.reasons.filter(function (r) { return r.id !== rid; });
+      removeTokens(['r' + rid]);
+      save(); renderWork();
+    }
     else if (a === 'delItem') {
       var it = findItem(Number(id));
       if (!it || !confirm('「' + it.text + '」を削除しますか？（枠に置いた候補と理由も外れます）')) return;
       S.items = S.items.filter(function (x) { return x.id !== it.id; });
-      Object.keys(S.placed).forEach(function (k) { S.placed[k] = S.placed[k].filter(function (x) { return x !== it.id && x !== 'r' + it.id; }); });
+      removeTokens([it.id].concat(it.reasons.map(function (r) { return 'r' + r.id; })));
       if (UI.editing === it.id) UI.editing = null;
-      save(); renderAll();
+      save(); renderWork();
     }
     else if (a === 'unplace') {
       var key = el.getAttribute('data-key'), tok = parseToken(el.getAttribute('data-token'));
       S.placed[key] = (S.placed[key] || []).filter(function (x) { return x !== tok; });
-      save(); renderSide(); renderBoard(); renderPreview();
+      save(); renderWork();
     }
     else if (a === 'addChild') {
       var node = findNode(id); if (!node) return;
@@ -567,16 +906,76 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       var target = findNode(id), parent = findParent(id);
       if (!target || !parent) return;
       var gone = []; eachNode(target, function (x) { gone.push(x.id); });
-      var hasContent = gone.length > 1 || gone.some(function (g) { return (S.placed['tree:' + g] || []).length; });
-      if (hasContent && !confirm('「' + (target.label || '無題') + '」とその先の枝を削除しますか？')) return;
+      var filled = gone.length > 1 || gone.some(function (g) { return (S.placed['tree:' + g] || []).length; });
+      if (filled && !confirm('「' + (target.label || '無題') + '」とその先の枝を削除しますか？')) return;
       parent.children = parent.children.filter(function (c) { return c.id !== id; });
       gone.forEach(function (g) { delete S.placed['tree:' + g]; });
-      save(); renderSide(); renderBoard(); renderPreview();
+      save(); renderWork();
+    }
+    else if (a === 'clearBoard') {
+      if (!confirm('「' + FW[S.fw].name + '」のボードを空にしますか？（素材箱の候補は消えません）')) return;
+      var prefix = S.fw + ':';
+      Object.keys(S.placed).forEach(function (k) { if (k.indexOf(prefix) === 0) delete S.placed[k]; });
+      if (S.fw === 'tree') S.tree = defaultTree();
+      if (UI.loaded && UI.loaded.fw === S.fw) UI.loaded = null;
+      save(); renderFw(); renderWork();
     }
     else if (a === 'copy') copyText();
+    else if (a === 'openSave') openSaveDialog();
+    else if (a === 'dlgCancel') closeDialog();
+    else if (a === 'newFolder') {
+      var nm = prompt('フォルダ名（企業名）を入力してください');
+      if (!nm || !nm.trim()) return;
+      f = { id: S.nextFolder++, name: nm.trim(), boards: [] };
+      S.folders.push(f); UI.open['f' + f.id] = true;
+      save(); renderFolders();
+    }
+    else if (a === 'renameFolder') {
+      f = findFolder(Number(el.getAttribute('data-fid'))); if (!f) return;
+      var nf = prompt('新しいフォルダ名', f.name);
+      if (!nf || !nf.trim()) return;
+      f.name = nf.trim(); save(); renderFw(); renderFolders();
+    }
+    else if (a === 'delFolder') {
+      f = findFolder(Number(el.getAttribute('data-fid'))); if (!f) return;
+      if (!confirm('フォルダ「' + f.name + '」と、中の ' + f.boards.length + ' 件の保存をすべて削除しますか？')) return;
+      S.folders = S.folders.filter(function (x) { return x !== f; });
+      if (UI.loaded && UI.loaded.folderId === f.id) UI.loaded = null;
+      save(); renderFw(); renderFolders();
+    }
+    else if (a === 'openBoard') { hit = findBoard(el); if (hit) openBoard(hit); }
+    else if (a === 'copyBoard') {
+      hit = findBoard(el); if (!hit) return;
+      copyToClipboard(toClipboardText(hit.board.fw, hit.board.lines), function (ok) {
+        el.textContent = ok ? 'コピーしました' : 'コピーできませんでした';
+        setTimeout(function () { el.textContent = 'テキストをコピー'; }, 2000);
+      });
+    }
+    else if (a === 'renameBoard') {
+      hit = findBoard(el); if (!hit) return;
+      var nb = prompt('新しい名前', hit.board.name);
+      if (!nb || !nb.trim()) return;
+      hit.board.name = nb.trim();
+      if (UI.loaded && UI.loaded.boardId === hit.board.id) UI.loaded.name = hit.board.name;
+      save(); renderFw(); renderFolders();
+    }
+    else if (a === 'delBoard') {
+      hit = findBoard(el); if (!hit) return;
+      if (!confirm('「' + hit.board.name + '」を削除しますか？')) return;
+      hit.folder.boards = hit.folder.boards.filter(function (x) { return x !== hit.board; });
+      if (UI.loaded && UI.loaded.boardId === hit.board.id) UI.loaded = null;
+      save(); renderFw(); renderFolders();
+    }
     else if (a === 'export') exportJson();
     else if (a === 'import') $('importFile').click();
   });
+
+  // フォルダの開閉状態を覚える
+  document.addEventListener('toggle', function (e) {
+    var t = e.target;
+    if (t.hasAttribute && t.hasAttribute('data-folder')) UI.open['f' + t.getAttribute('data-folder')] = t.open;
+    else if (t.hasAttribute && t.hasAttribute('data-board')) UI.open['b' + t.getAttribute('data-board')] = t.open;
+  }, true);
 
   $('importFile').addEventListener('change', function () {
     if (this.files && this.files[0]) importJson(this.files[0]);
@@ -590,16 +989,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   // 理由・枠名の入力（再描画せずに保存して、入力中のカーソルを保つ）
   document.addEventListener('input', function (e) {
     var t = e.target;
-    if (t.hasAttribute('data-memo')) {
-      var it = findItem(Number(t.getAttribute('data-memo')));
-      if (it) { it.note = t.value; save(); renderBoard(); renderPreview(); }
+    if (t.hasAttribute('data-reason')) {
+      var rh = findReason(Number(t.getAttribute('data-reason')));
+      if (rh) { rh.reason.text = t.value; save(); renderBoard(); renderPreview(); }
     } else if (t.hasAttribute('data-rename')) {
       var n = findNode(t.getAttribute('data-rename'));
       if (n) { n.label = t.value; save(); renderPreview(); }
     }
   });
 
-  // ドラッグ＆ドロップ
+  // ドラッグ＆ドロップ（候補カード全体、または理由の帯をつかむ）
   document.addEventListener('dragstart', function (e) {
     var el = e.target.closest && e.target.closest('[data-drag]');
     if (!el || el.getAttribute('draggable') !== 'true') return;
@@ -607,7 +1006,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     el.classList.add('dragging');
     try { e.dataTransfer.setData('text/plain', String(UI.dragToken)); e.dataTransfer.effectAllowed = 'copy'; } catch (err) {}
   });
-  document.addEventListener('dragend', function (e) {
+  document.addEventListener('dragend', function () {
     UI.dragToken = null;
     document.querySelectorAll('.dragging').forEach(function (x) { x.classList.remove('dragging'); });
     document.querySelectorAll('.hot').forEach(function (x) { x.classList.remove('hot'); });
