@@ -175,6 +175,9 @@ details[open]>summary .chev{transform:rotate(90deg)}
 .dlg input,.dlg select{height:42px;border:1px solid var(--line2);border-radius:8px;padding:0 12px;font-size:14px;background:#fff;font-family:inherit}
 .dlg-err{margin:4px 0 0;font-size:12px;color:#B91C1C;min-height:1em}
 .dlg-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.cat-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:-6px}
+.cat-tools .btn-link{align-self:center}
+.cat-tools .sep{font-size:12px;color:var(--line2)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 @media (max-width:720px){
@@ -207,7 +210,8 @@ details[open]>summary .chev{transform:rotate(90deg)}
   <div class="layout">
     <aside class="side" aria-label="素材箱">
       <div class="side-head"><h2>素材箱</h2><span class="count" id="count"></span></div>
-      <div class="tabs" role="tablist" aria-label="カテゴリ" id="tabs"></div>
+      <div class="tabs" role="tablist" aria-label="項目" id="tabs"></div>
+      <div class="cat-tools" id="catTools"></div>
       <div class="add">
         <label class="strong" for="cand" id="addLabel"></label>
         <input id="cand" placeholder="例：物事を構造化して考える" autocomplete="off">
@@ -293,8 +297,13 @@ details[open]>summary .chev{transform:rotate(90deg)}
     { id: 'drive', name: '原動力', color: '#A16207' },
     { id: 'want', name: 'やりたいこと', color: '#15803D' }
   ];
+  var BASE_CATS = CATS;
+  // 自分で追加した項目の色（白背景で読める濃さ）
+  var CUSTOM_COLORS = ['#0E7490', '#B45309', '#4D7C0F', '#BE123C', '#4338CA', '#0369A1', '#7E22CE', '#57534E'];
   var CAT = {};
-  CATS.forEach(function (c) { CAT[c.id] = c; });
+  function allCats() { return BASE_CATS.concat((typeof S !== 'undefined' && S.customCats) || []); }
+  function rebuildCats() { CAT = {}; allCats().forEach(function (c) { CAT[c.id] = c; }); }
+  rebuildCats();
 
   var FW_KEYS = ['prep', 'tree', 'star', 'wcm'];
   var FW = {
@@ -331,7 +340,7 @@ details[open]>summary .chev{transform:rotate(90deg)}
   }
   function defaultState() {
     return { app: 'jibun-seiri', version: 2, items: [], placed: {}, tree: defaultTree(), fw: 'prep', cat: 'all',
-      folders: [], nextId: 1, nextNode: 10, nextReason: 1, nextFolder: 1, nextBoard: 1 };
+      folders: [], customCats: [], nextCat: 1, nextId: 1, nextNode: 10, nextReason: 1, nextFolder: 1, nextBoard: 1 };
   }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -340,9 +349,21 @@ details[open]>summary .chev{transform:rotate(90deg)}
     if (!d || typeof d !== 'object' || !Array.isArray(d.items)) return null;
     var legacy = !(Number(d.version) >= 2);
     var s = defaultState();
-    var maxId = 0, maxR = 0, maxNode = 9;
+    var maxId = 0, maxR = 0, maxNode = 9, maxC = 0;
+    var catOk = {};
+    BASE_CATS.forEach(function (c) { catOk[c.id] = true; });
+    if (Array.isArray(d.customCats)) {
+      s.customCats = d.customCats.filter(function (c) {
+        return c && typeof c.name === 'string' && /^c\d+$/.test(String(c.id));
+      }).map(function (c, i) {
+        maxC = Math.max(maxC, Number(String(c.id).slice(1)));
+        return { id: String(c.id), name: c.name,
+          color: /^#[0-9a-fA-F]{6}$/.test(c.color) ? c.color : CUSTOM_COLORS[i % CUSTOM_COLORS.length] };
+      });
+    }
+    s.customCats.forEach(function (c) { catOk[c.id] = true; });
     var raw = d.items.filter(function (it) {
-      return it && typeof it.text === 'string' && CAT[it.cat] && isFinite(Number(it.id));
+      return it && typeof it.text === 'string' && catOk[it.cat] && isFinite(Number(it.id));
     });
     raw.forEach(function (it) {
       if (Array.isArray(it.reasons)) it.reasons.forEach(function (r) { if (r && isFinite(Number(r.id))) maxR = Math.max(maxR, Number(r.id)); });
@@ -391,7 +412,7 @@ details[open]>summary .chev{transform:rotate(90deg)}
     s.placed = cleanPlaced(d.placed, legacy);
     s.tree = cleanNode(d.tree, true) || defaultTree();
     if (FW[d.fw]) s.fw = d.fw;
-    if (d.cat === 'all' || CAT[d.cat]) s.cat = d.cat;
+    if (d.cat === 'all' || catOk[d.cat]) s.cat = d.cat;
 
     var maxF = 0, maxB = 0;
     if (Array.isArray(d.folders)) {
@@ -412,6 +433,7 @@ details[open]>summary .chev{transform:rotate(90deg)}
         return { id: Number(f.id), name: f.name, boards: boards };
       });
     }
+    s.nextCat = Math.max(Number(d.nextCat) || 0, maxC + 1);
     s.nextId = Math.max(Number(d.nextId) || 0, maxId + 1);
     s.nextReason = Math.max(Number(d.nextReason) || 0, maxR + 1);
     s.nextNode = Math.max(Number(d.nextNode) || 0, maxNode + 1);
@@ -429,6 +451,7 @@ details[open]>summary .chev{transform:rotate(90deg)}
   }
 
   var S = load();
+  rebuildCats();
   var UI = { editing: null, focusReason: null, dragToken: null, copyTimer: null, open: {}, loaded: null };
 
   var statusEl = document.getElementById('saveStatus');
@@ -503,12 +526,19 @@ details[open]>summary .chev{transform:rotate(90deg)}
 
   function renderSide() {
     $('count').textContent = S.items.length + '件';
-    var tabs = [{ id: 'all', name: 'すべて', color: '#A8A29A' }].concat(CATS);
+    var tabs = [{ id: 'all', name: 'すべて', color: '#A8A29A' }].concat(allCats());
     $('tabs').innerHTML = tabs.map(function (t) {
       var n = t.id === 'all' ? S.items.length : S.items.filter(function (i) { return i.cat === t.id; }).length;
       return '<button type="button" class="tab" role="tab" aria-selected="' + (S.cat === t.id) + '" data-action="cat" data-cat="' + t.id + '">' +
         '<span class="dot" aria-hidden="true" style="background:' + t.color + '"></span>' + t.name + '<span class="n">' + n + '</span></button>';
     }).join('');
+    var cur = CAT[S.cat];
+    var tools = '<button type="button" class="btn-link" data-action="addCat">＋ 項目を追加</button>';
+    if (cur && cur.id.charAt(0) === 'c') {
+      tools += '<span class="sep" aria-hidden="true">|</span><button type="button" class="btn-link" data-action="renameCat">「' + esc(cur.name) + '」の名前を変更</button>' +
+        '<span class="sep" aria-hidden="true">|</span><button type="button" class="btn-link" data-action="delCat" style="color:#B91C1C">項目を削除</button>';
+    }
+    $('catTools').innerHTML = tools;
     var addCat = S.cat === 'all' ? 'strength' : S.cat;
     $('addLabel').textContent = '「' + CAT[addCat].name + '」に候補を追加';
 
@@ -747,7 +777,7 @@ details[open]>summary .chev{transform:rotate(90deg)}
       try { data = normalize(JSON.parse(reader.result)); } catch (e) { data = null; }
       if (!data) { alert('このファイルは読み込めませんでした。「自分を整理整頓」で保存したバックアップファイルを選んでください。'); return; }
       if (!confirm('今の内容をこのバックアップ（候補 ' + data.items.length + ' 件・フォルダ ' + data.folders.length + ' 個）で置き換えます。よろしいですか？')) return;
-      S = data; UI.editing = null; UI.loaded = null;
+      S = data; rebuildCats(); UI.editing = null; UI.loaded = null;
       save(); renderAll();
     };
     reader.readAsText(file);
@@ -852,6 +882,36 @@ details[open]>summary .chev{transform:rotate(90deg)}
     if (a === 'cat') { finishEdit(); S.cat = el.getAttribute('data-cat'); save(); renderSide(); }
     else if (a === 'fw') { S.fw = el.getAttribute('data-fw'); save(); renderFw(); renderBoard(); renderPreview(); }
     else if (a === 'add') addItem();
+    else if (a === 'addCat') {
+      var cn = prompt('追加する項目の名前を入力してください（例：苦手なこと、影響を受けた人）');
+      if (!cn || !cn.trim()) return;
+      cn = cn.trim();
+      if (allCats().some(function (c) { return c.name === cn; })) { alert('「' + cn + '」はすでにあります'); return; }
+      var nc = { id: 'c' + (S.nextCat++), name: cn, color: CUSTOM_COLORS[S.customCats.length % CUSTOM_COLORS.length] };
+      S.customCats.push(nc); rebuildCats();
+      finishEdit(); S.cat = nc.id;
+      save(); renderSide(); $('cand').focus();
+    }
+    else if (a === 'renameCat') {
+      var rc = CAT[S.cat]; if (!rc || rc.id.charAt(0) !== 'c') return;
+      var rn = prompt('新しい項目名', rc.name);
+      if (!rn || !rn.trim()) return;
+      rn = rn.trim();
+      if (allCats().some(function (c) { return c.name === rn && c.id !== rc.id; })) { alert('「' + rn + '」はすでにあります'); return; }
+      rc.name = rn; rebuildCats(); save(); renderSide();
+    }
+    else if (a === 'delCat') {
+      var dc = CAT[S.cat]; if (!dc || dc.id.charAt(0) !== 'c') return;
+      var inCat = S.items.filter(function (x) { return x.cat === dc.id; });
+      if (!confirm('項目「' + dc.name + '」を削除しますか？' + (inCat.length ? '\n中の候補 ' + inCat.length + ' 件とその理由も削除され、枠からも外れます。' : ''))) return;
+      var toks = [];
+      inCat.forEach(function (x) { toks.push(x.id); x.reasons.forEach(function (r) { toks.push('r' + r.id); }); });
+      removeTokens(toks);
+      S.items = S.items.filter(function (x) { return x.cat !== dc.id; });
+      S.customCats = S.customCats.filter(function (c) { return c.id !== dc.id; });
+      rebuildCats(); UI.editing = null; S.cat = 'all';
+      save(); renderWork();
+    }
     else if (a === 'edit') {
       n = Number(id);
       var wasMine = UI.editing === n;
