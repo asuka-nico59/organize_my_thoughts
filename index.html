@@ -63,6 +63,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .card-text{font-size:14px;line-height:1.45;word-break:break-word}
 .card-note{font-size:12px;color:#4A4640;line-height:1.5;background:#FBF7EC;border-radius:6px;padding:4px 8px;white-space:pre-wrap;word-break:break-word}
 .card-placed{font-size:11px;color:var(--accent)}
+.card-note{cursor:grab;display:flex;gap:6px;align-items:flex-start;border:1px solid transparent}
+.card-note:hover{border-color:#E7DCC0}
+.card-note.dragging,.card.dragging{opacity:.45}
+.tag{flex:none;font-size:10px;font-weight:700;color:#8A6A1F;background:#F3E8C9;border-radius:4px;padding:1px 5px;margin-top:2px;font-style:normal}
+.chip.reason{background:#FBF7EC}
+.chip.reason .tag{margin-right:6px}
 .memo-label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--sub)}
 .memo-input{border:1px solid var(--accent);border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.5;resize:vertical}
 .btn-done{align-self:flex-end;height:32px;padding:0 12px;border-radius:8px;border:none;background:var(--accent);color:#fff;font-size:12px;font-weight:700}
@@ -159,7 +165,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       <div class="add">
         <label class="strong" for="cand" id="addLabel"></label>
         <input id="cand" placeholder="例：物事を構造化して考える" autocomplete="off">
-        <label for="note">メモ（任意・あとから各カードでも書けます）</label>
+        <label for="note">理由（任意・あとから各カードでも書けます）</label>
         <textarea id="note" rows="2" placeholder="なぜそう言える？きっかけは？"></textarea>
         <button type="button" class="btn-add" data-action="add">＋ 追加</button>
       </div>
@@ -266,7 +272,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     var ids = {}; s.items.forEach(function (it) { ids[it.id] = true; });
     if (d.placed && typeof d.placed === 'object') {
       Object.keys(d.placed).forEach(function (k) {
-        if (Array.isArray(d.placed[k])) s.placed[k] = d.placed[k].map(Number).filter(function (x) { return ids[x]; });
+        if (Array.isArray(d.placed[k])) s.placed[k] = d.placed[k].map(function (t) {
+          if (typeof t === 'string' && /^r\d+$/.test(t)) return ids[Number(t.slice(1))] ? t : null;
+          return ids[Number(t)] ? Number(t) : null;
+        }).filter(function (x) { return x !== null; });
       });
     }
     if (FW[d.fw]) s.fw = d.fw;
@@ -285,7 +294,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   }
 
   var S = load();
-  var UI = { editing: null, dragId: null, copyTimer: null };
+  var UI = { editing: null, dragToken: null, copyTimer: null };
 
   var statusEl = document.getElementById('saveStatus');
   function save() {
@@ -308,15 +317,26 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   function findItem(id) { for (var i = 0; i < S.items.length; i++) if (S.items[i].id === id) return S.items[i]; return null; }
   function placedSet() {
     var set = {};
-    Object.keys(S.placed).forEach(function (k) { S.placed[k].forEach(function (id) { set[id] = true; }); });
+    Object.keys(S.placed).forEach(function (k) { S.placed[k].forEach(function (t) { set[String(t)] = true; }); });
     return set;
   }
   function chipsOf(key) {
-    return (S.placed[key] || []).map(findItem).filter(Boolean);
+    return (S.placed[key] || []).map(resolve).filter(Boolean);
   }
-  function chipHtml(key, it) {
-    return '<div class="chip" style="border-left-color:' + CAT[it.cat].color + '"><span>' + esc(it.text) + '</span>' +
-      '<button type="button" class="icon-btn sm" data-action="unplace" data-key="' + esc(key) + '" data-id="' + it.id + '" aria-label="「' + esc(it.text) + '」を枠から外す">' + ICON_X + '</button></div>';
+  // 配置トークン：数値＝候補そのもの、'r<id>'＝その候補の理由
+  function parseToken(v) { v = String(v); return /^r\d+$/.test(v) ? v : Number(v); }
+  function resolve(t) {
+    if (typeof t === 'string') {
+      var it = findItem(Number(t.slice(1)));
+      return it && it.note.trim() ? { token: t, item: it, text: it.note.trim(), reason: true } : null;
+    }
+    var it2 = findItem(t);
+    return it2 ? { token: t, item: it2, text: it2.text, reason: false } : null;
+  }
+  function chipHtml(key, c) {
+    return '<div class="chip' + (c.reason ? ' reason' : '') + '" style="border-left-color:' + CAT[c.item.cat].color + '"><span>' +
+      (c.reason ? '<em class="tag">理由</em>' : '') + esc(c.text) + '</span>' +
+      '<button type="button" class="icon-btn sm" data-action="unplace" data-key="' + esc(key) + '" data-token="' + c.token + '" aria-label="「' + esc(c.text) + '」を枠から外す">' + ICON_X + '</button></div>';
   }
   function eachNode(n, fn, parent) { fn(n, parent); n.children.forEach(function (c) { eachNode(c, fn, n); }); }
   function findNode(id) { var hit = null; eachNode(S.tree, function (n) { if (n.id === id) hit = n; }); return hit; }
@@ -347,16 +367,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       var c = CAT[it.cat];
       var body = '<span class="card-cat" style="color:' + c.color + '">' + c.name + '</span><span class="card-text">' + esc(it.text) + '</span>';
       if (editing) {
-        body += '<label class="memo-label">メモ<textarea class="memo-input" data-memo="' + it.id + '" rows="3" placeholder="背景・理由・エピソードなど">' + esc(it.note) + '</textarea></label>' +
+        body += '<label class="memo-label">理由<textarea class="memo-input" data-memo="' + it.id + '" rows="3" placeholder="なぜそう言える？きっかけは？">' + esc(it.note) + '</textarea></label>' +
           '<button type="button" class="btn-done" data-action="memo" data-id="' + it.id + '">完了</button>';
       } else if (it.note) {
-        body += '<span class="card-note">' + esc(it.note) + '</span>';
+        body += '<div class="card-note" draggable="true" data-drag="r' + it.id + '" title="ドラッグして枠に置けます"><em class="tag">理由</em><span>' + esc(it.note) + '</span></div>';
       }
-      if (placed[it.id]) body += '<span class="card-placed">配置済み</span>';
-      return '<div class="card' + (editing ? ' is-editing' : '') + '" draggable="' + (!editing) + '" data-id="' + it.id + '">' +
+      var marks = [];
+      if (placed[String(it.id)]) marks.push('候補');
+      if (placed['r' + it.id] && it.note.trim()) marks.push('理由');
+      if (marks.length) body += '<span class="card-placed">配置済み：' + marks.join('・') + '</span>';
+      return '<div class="card' + (editing ? ' is-editing' : '') + '" draggable="' + (!editing) + '" data-drag="' + it.id + '" data-id="' + it.id + '">' +
         '<span class="grip" aria-hidden="true">⋮⋮</span><div class="card-body">' + body + '</div>' +
         '<div class="card-actions">' +
-        '<button type="button" class="icon-btn" data-action="memo" data-id="' + it.id + '" aria-pressed="' + editing + '" aria-label="メモを書く">' + ICON_PEN + '</button>' +
+        '<button type="button" class="icon-btn" data-action="memo" data-id="' + it.id + '" aria-pressed="' + editing + '" aria-label="理由を書く">' + ICON_PEN + '</button>' +
         '<button type="button" class="icon-btn" data-action="delItem" data-id="' + it.id + '" aria-label="候補を削除">' + ICON_X + '</button>' +
         '</div></div>';
     }).join('');
@@ -453,11 +476,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     save(); renderSide(); input.focus();
   }
 
-  function place(key, id) {
-    if (!findItem(id)) return;
+  function place(key, token) {
+    if (!resolve(token)) return;
     var cur = S.placed[key] || [];
-    if (cur.indexOf(id) >= 0) return;
-    S.placed[key] = cur.concat([id]);
+    if (cur.indexOf(token) >= 0) return;
+    S.placed[key] = cur.concat([token]);
     save(); renderSide(); renderBoard(); renderPreview();
   }
 
@@ -521,15 +544,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     else if (a === 'memo') { var n = Number(id); UI.editing = UI.editing === n ? null : n; renderSide(); }
     else if (a === 'delItem') {
       var it = findItem(Number(id));
-      if (!it || !confirm('「' + it.text + '」を削除しますか？（枠に置いた分も外れます）')) return;
+      if (!it || !confirm('「' + it.text + '」を削除しますか？（枠に置いた候補と理由も外れます）')) return;
       S.items = S.items.filter(function (x) { return x.id !== it.id; });
-      Object.keys(S.placed).forEach(function (k) { S.placed[k] = S.placed[k].filter(function (x) { return x !== it.id; }); });
+      Object.keys(S.placed).forEach(function (k) { S.placed[k] = S.placed[k].filter(function (x) { return x !== it.id && x !== 'r' + it.id; }); });
       if (UI.editing === it.id) UI.editing = null;
       save(); renderAll();
     }
     else if (a === 'unplace') {
-      var key = el.getAttribute('data-key'), nid = Number(id);
-      S.placed[key] = (S.placed[key] || []).filter(function (x) { return x !== nid; });
+      var key = el.getAttribute('data-key'), tok = parseToken(el.getAttribute('data-token'));
+      S.placed[key] = (S.placed[key] || []).filter(function (x) { return x !== tok; });
       save(); renderSide(); renderBoard(); renderPreview();
     }
     else if (a === 'addChild') {
@@ -564,12 +587,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); addItem(); }
   });
 
-  // メモ・枠名の入力（再描画せずに保存して、入力中のカーソルを保つ）
+  // 理由・枠名の入力（再描画せずに保存して、入力中のカーソルを保つ）
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (t.hasAttribute('data-memo')) {
       var it = findItem(Number(t.getAttribute('data-memo')));
-      if (it) { it.note = t.value; save(); }
+      if (it) { it.note = t.value; save(); renderBoard(); renderPreview(); }
     } else if (t.hasAttribute('data-rename')) {
       var n = findNode(t.getAttribute('data-rename'));
       if (n) { n.label = t.value; save(); renderPreview(); }
@@ -578,22 +601,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 
   // ドラッグ＆ドロップ
   document.addEventListener('dragstart', function (e) {
-    var card = e.target.closest && e.target.closest('.card[data-id]');
-    if (!card || card.getAttribute('draggable') !== 'true') return;
-    UI.dragId = Number(card.getAttribute('data-id'));
-    card.classList.add('dragging');
-    try { e.dataTransfer.setData('text/plain', String(UI.dragId)); e.dataTransfer.effectAllowed = 'copy'; } catch (err) {}
+    var el = e.target.closest && e.target.closest('[data-drag]');
+    if (!el || el.getAttribute('draggable') !== 'true') return;
+    UI.dragToken = parseToken(el.getAttribute('data-drag'));
+    el.classList.add('dragging');
+    try { e.dataTransfer.setData('text/plain', String(UI.dragToken)); e.dataTransfer.effectAllowed = 'copy'; } catch (err) {}
   });
   document.addEventListener('dragend', function (e) {
-    UI.dragId = null;
-    var card = e.target.closest && e.target.closest('.card');
-    if (card) card.classList.remove('dragging');
+    UI.dragToken = null;
+    document.querySelectorAll('.dragging').forEach(function (x) { x.classList.remove('dragging'); });
     document.querySelectorAll('.hot').forEach(function (x) { x.classList.remove('hot'); });
   });
   var board = $('board');
   board.addEventListener('dragover', function (e) {
     var z = e.target.closest('[data-drop]');
-    if (!z || UI.dragId == null) return;
+    if (!z || UI.dragToken == null) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = 'copy';
     if (!z.classList.contains('hot')) {
@@ -610,10 +632,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     if (!z) return;
     e.preventDefault();
     z.classList.remove('hot');
-    var id = UI.dragId;
-    if (id == null) { var v = Number(e.dataTransfer.getData('text/plain')); if (v) id = v; }
-    UI.dragId = null;
-    if (id != null) place(z.getAttribute('data-drop'), id);
+    var tok = UI.dragToken;
+    if (tok == null) { var v = e.dataTransfer.getData('text/plain'); if (/^r?\d+$/.test(v)) tok = parseToken(v); }
+    UI.dragToken = null;
+    if (tok != null) place(z.getAttribute('data-drop'), tok);
   });
 
   renderAll();
